@@ -1,0 +1,207 @@
+{
+  "name": "code-screenshot",
+  "displayName": "Code Screenshot",
+  "description": "把选中的代码一键生成漂亮的图片：中文界面，可复制到剪贴板或保存为 PNG / SVG。重点修复了同类插件复制、保存时偶发卡死以及「复制出来是源代码文本而不是图片」的问题。",
+  "version": "1.1.11",
+  "publisher": "starstwinkle",
+  "icon": "media/icon.png",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": false
+  },
+  "keywords": [
+    "截图",
+    "代码截图",
+    "screenshot",
+    "codesnap",
+    "code screenshot",
+    "image",
+    "复制图片"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onCommand:codeScreenshot.capture",
+    "onCommand:codeScreenshot.captureSelection"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "codeScreenshot.capture",
+        "title": "生成代码截图",
+        "category": "Code Screenshot",
+        "icon": "$(device-camera)"
+      },
+      {
+        "command": "codeScreenshot.captureSelection",
+        "title": "生成选中代码截图",
+        "category": "Code Screenshot",
+        "icon": "$(selection)"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "codeScreenshot.capture",
+          "group": "navigation@99",
+          "when": "editorTextFocus"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "codeScreenshot.capture"
+        },
+        {
+          "command": "codeScreenshot.captureSelection"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Code Screenshot",
+      "properties": {
+        "codeScreenshot.fontFamily": {
+          "type": "string",
+          "default": "",
+          "description": "截图使用的字体。留空则跟随 VS Code 编辑器字体（推荐等宽字体）。"
+        },
+        "codeScreenshot.fontSize": {
+          "type": "number",
+          "default": 14,
+          "minimum": 8,
+          "maximum": 40,
+          "description": "字号（像素）。"
+        },
+        "codeScreenshot.lineHeight": {
+          "type": "number",
+          "default": 1.6,
+          "minimum": 1,
+          "maximum": 3,
+          "description": "行高倍数。"
+        },
+        "codeScreenshot.padding": {
+          "type": "number",
+          "default": 32,
+          "minimum": 0,
+          "maximum": 200,
+          "description": "代码区域四周留白（像素）。"
+        },
+        "codeScreenshot.showLineNumbers": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否显示行号。"
+        },
+        "codeScreenshot.highlightLines": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否高亮选中行（在预览里点击行号可以切换高亮）。"
+        },
+        "codeScreenshot.highlightStyle": {
+          "type": "string",
+          "enum": [
+            "focus",
+            "git-add",
+            "git-remove"
+          ],
+          "enumDescriptions": [
+            "聚焦样式：中性高亮，适合强调某几行",
+            "Git 新增样式：绿色背景，像 diff 里新增的行",
+            "Git 删除样式：红色背景，像 diff 里删除的行"
+          ],
+          "default": "focus",
+          "description": "高亮行的配色样式（对应 CodeSnap-plus 的 focus / git-add / git-remove 三种）。"
+        },
+        "codeScreenshot.showWindowTitle": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否在图片顶部显示文件名标题栏。"
+        },
+        "codeScreenshot.watermark": {
+          "type": "string",
+          "default": "",
+          "description": "图片右下角的水印文字，留空则不显示。"
+        },
+        "codeScreenshot.background": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "dark-gradient",
+            "light-gradient",
+            "blue-gradient",
+            "purple-gradient",
+            "solid",
+            "transparent"
+          ],
+          "enumDescriptions": [
+            "跟随当前 VS Code 主题",
+            "深色渐变",
+            "浅色渐变",
+            "蓝色渐变",
+            "紫色渐变",
+            "跟随主题的纯色背景",
+            "透明背景（适合贴到自己的背景上）"
+          ],
+          "default": "auto",
+          "description": "图片背景样式。"
+        },
+        "codeScreenshot.cornerRadius": {
+          "type": "number",
+          "default": 16,
+          "minimum": 0,
+          "maximum": 48,
+          "description": "代码卡片圆角（像素）。"
+        },
+        "codeScreenshot.shadow": {
+          "type": "boolean",
+          "default": true,
+          "description": "代码卡片是否带投影。"
+        },
+        "codeScreenshot.maxDimension": {
+          "type": "number",
+          "default": 12000,
+          "minimum": 2000,
+          "maximum": 16384,
+          "description": "生成图片的最大边长（像素）。浏览器画布超过约 16384 像素会失败，插件会在超限时自动降低清晰度并在无法再降时给出中文提示，而不是卡住。"
+        },
+        "codeScreenshot.maxLines": {
+          "type": "number",
+          "default": 4000,
+          "minimum": 0,
+          "maximum": 12000,
+          "description": "导出的总行数上限。超出部分会被截断，并在图片底部提示「已省略 N 行」。设为 0 表示不限制（不建议，超长代码渲染会明显变慢）。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node scripts/host-sim.cjs && node scripts/webview-unit.cjs && node scripts/render-unit.cjs && node scripts/webview-main.test.cjs && node scripts/png-unit.cjs",
+    "verify": "npm run build && npm run typecheck && node scripts/host-sim.cjs && node scripts/webview-unit.cjs && node scripts/render-unit.cjs && node scripts/webview-main.test.cjs && node scripts/png-unit.cjs",
+    "package": "npm run build && node scripts/package.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.25.0",
+    "jsdom": "^31.0.1",
+    "typescript": "^5.6.0"
+  },
+  "dependencies": {
+    "highlight.js": "^11.10.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Stars-Twinkle/Code-Screenshot.git"
+  },
+  "homepage": "https://github.com/Stars-Twinkle/Code-Screenshot#readme",
+  "bugs": {
+    "url": "https://github.com/Stars-Twinkle/Code-Screenshot/issues"
+  }
+}
