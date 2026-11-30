@@ -2,6 +2,8 @@
 
 ## 1.1.11
 
+- 市场发布名为 `st-code-screenshot`（`code-screenshot` 已被其他发布者占用），扩展 ID 为 `starstwinkle.st-code-screenshot`，显示名仍为 **Code Screenshot**。
+
 - 修复长图预览（`<img>`）下「按住拖动选行」不生效的问题：图片会触发浏览器原生拖拽，把 pointer 事件截胡。现在禁用预览元素的原生拖拽并在按下时阻止默认行为，长图和短图都能正常拖动选连续行。
 - 端到端测试补充「长图拖动且不触发 dragstart」的断言。
 
