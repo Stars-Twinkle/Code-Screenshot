@@ -1,4 +1,4 @@
-# Code Screenshot
+# VsCode Code Screenshot
 
 把选中的代码一键生成漂亮图片的 VS Code 扩展，中文界面。可以复制到剪贴板，或保存成 PNG / SVG。
 
@@ -23,7 +23,7 @@
 - **手动安装**：从 [Releases](https://github.com/Stars-Twinkle/Code-Screenshot/releases) 下载 `code-screenshot-*.vsix`，然后：
 
   ```bash
-  code --install-extension st-code-screenshot-1.1.11.vsix
+  code --install-extension st-code-screenshot-1.1.12.vsix
   ```
 
 它参考了 CodeSnap / CodeSnap-plus 的操作方式，但重点重写了「复制」和「保存」两条链路，专门修掉同类插件里常见的两个问题：

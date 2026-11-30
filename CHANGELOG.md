@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.12
+
+- 市场显示名改为 **VsCode Code Screenshot**（扩展 ID 仍为 `starstwinkle.st-code-screenshot`）。
+
 ## 1.1.11
 
 - 市场发布名为 `st-code-screenshot`（`code-screenshot` 已被其他发布者占用），扩展 ID 为 `starstwinkle.st-code-screenshot`，显示名仍为 **Code Screenshot**。
