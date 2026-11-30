@@ -4,26 +4,18 @@
 
 **[在 VS Code Marketplace 安装](https://marketplace.visualstudio.com/items?itemName=starstwinkle.st-code-screenshot)** · [GitHub Releases](https://github.com/Stars-Twinkle/Code-Screenshot/releases)
 
-![效果示例](https://raw.githubusercontent.com/Stars-Twinkle/Code-Screenshot/main/media/sample-git-add.png)
-
-> C++ 代码截图：深色主题、行号、语法高亮，第 3–4 行使用「Git 新增」高亮样式。
-
-![预览面板](https://raw.githubusercontent.com/Stars-Twinkle/Code-Screenshot/main/media/narrow-420.png)
-
-> 预览面板（420px 窄面板下的中文工具栏）：复制 / 保存 PNG / 保存 SVG / 背景 / 外观 / 高亮样式 / 字号 / 缩放 / 设置。
-
 ## 安装
 
-- **Marketplace（推荐）**：在 VS Code 扩展视图搜索 `Code Screenshot`，或执行：
+- **Marketplace（推荐）**：在 VS Code 扩展视图搜索 `VsCode Code Screenshot`，或执行：
 
   ```bash
   code --install-extension starstwinkle.st-code-screenshot
   ```
 
-- **手动安装**：从 [Releases](https://github.com/Stars-Twinkle/Code-Screenshot/releases) 下载 `code-screenshot-*.vsix`，然后：
+- **手动安装**：从 [Releases](https://github.com/Stars-Twinkle/Code-Screenshot/releases) 下载 `st-code-screenshot-*.vsix`，然后：
 
   ```bash
-  code --install-extension st-code-screenshot-1.1.12.vsix
+  code --install-extension st-code-screenshot-*.vsix
   ```
 
 它参考了 CodeSnap / CodeSnap-plus 的操作方式，但重点重写了「复制」和「保存」两条链路，专门修掉同类插件里常见的两个问题：
