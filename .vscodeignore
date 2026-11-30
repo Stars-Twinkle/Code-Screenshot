@@ -12,3 +12,4 @@ dist/*.map
 **/.gitignore
 **/package-lock.json
 **/*.vsix
+esbuild.mjs

@@ -2,6 +2,30 @@
 
 把选中的代码一键生成漂亮图片的 VS Code 扩展，中文界面。可以复制到剪贴板，或保存成 PNG / SVG。
 
+**[在 VS Code Marketplace 安装](https://marketplace.visualstudio.com/items?itemName=starstwinkle.code-screenshot)** · [GitHub Releases](https://github.com/Stars-Twinkle/Code-Screenshot/releases)
+
+![效果示例](media/sample-git-add.png)
+
+> C++ 代码截图：深色主题、行号、语法高亮，第 3–4 行使用「Git 新增」高亮样式。
+
+![预览面板](media/narrow-420.png)
+
+> 预览面板（420px 窄面板下的中文工具栏）：复制 / 保存 PNG / 保存 SVG / 背景 / 外观 / 高亮样式 / 字号 / 缩放 / 设置。
+
+## 安装
+
+- **Marketplace（推荐）**：在 VS Code 扩展视图搜索 `Code Screenshot`，或执行：
+
+  ```bash
+  code --install-extension starstwinkle.code-screenshot
+  ```
+
+- **手动安装**：从 [Releases](https://github.com/Stars-Twinkle/Code-Screenshot/releases) 下载 `code-screenshot-*.vsix`，然后：
+
+  ```bash
+  code --install-extension code-screenshot-1.1.11.vsix
+  ```
+
 它参考了 CodeSnap / CodeSnap-plus 的操作方式，但重点重写了「复制」和「保存」两条链路，专门修掉同类插件里常见的两个问题：
 
 1. **复制或保存时偶发卡死**（界面一直停在「正在生成」，按钮点不动）；
