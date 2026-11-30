@@ -565,6 +565,7 @@ async function main() {
       assert.equal(panel.viewType, "codeScreenshot.preview");
       assert.equal(panel.title, "代码截图预览");
       assert.equal(panel.webviewOptions.retainContextWhenHidden, true, "必须保留上下文，避免隐藏后无人应答");
+      assert.equal(panel.column, m.api.ViewColumn.Beside, "预览面板应打开在编辑器右侧");
       assert.ok(panel.webview.html.includes('<html lang="zh-CN">'));
       assert.ok(panel.webview.html.includes("保存 PNG"));
       assert.ok(panel.webview.html.includes("复制"));

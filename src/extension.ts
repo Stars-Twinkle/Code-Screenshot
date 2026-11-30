@@ -335,7 +335,8 @@ export class ScreenshotController implements vscode.Disposable {
     const panel = vscode.window.createWebviewPanel(
       "codeScreenshot.preview",
       "代码截图预览",
-      vscode.ViewColumn.Active,
+      // 在编辑器右侧打开，不覆盖当前编辑区。
+      vscode.ViewColumn.Beside,
       {
         enableScripts: true,
         // 关键：切走标签页后 webview 不被销毁，避免「保存请求发出去后没人应答」的卡死。
