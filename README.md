@@ -4,11 +4,11 @@
 
 **[在 VS Code Marketplace 安装](https://marketplace.visualstudio.com/items?itemName=starstwinkle.st-code-screenshot)** · [GitHub Releases](https://github.com/Stars-Twinkle/Code-Screenshot/releases)
 
-![效果示例](media/sample-git-add.png)
+![效果示例](https://raw.githubusercontent.com/Stars-Twinkle/Code-Screenshot/main/media/sample-git-add.png)
 
 > C++ 代码截图：深色主题、行号、语法高亮，第 3–4 行使用「Git 新增」高亮样式。
 
-![预览面板](media/narrow-420.png)
+![预览面板](https://raw.githubusercontent.com/Stars-Twinkle/Code-Screenshot/main/media/narrow-420.png)
 
 > 预览面板（420px 窄面板下的中文工具栏）：复制 / 保存 PNG / 保存 SVG / 背景 / 外观 / 高亮样式 / 字号 / 缩放 / 设置。
 

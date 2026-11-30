@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.13
+
+- 修复 Marketplace 页面 README 图片不显示的问题：图片改用 GitHub raw 绝对地址（市场渲染相对路径时会指到错误的分支）。
+
 ## 1.1.12
 
 - 市场显示名改为 **VsCode Code Screenshot**（扩展 ID 仍为 `starstwinkle.st-code-screenshot`）。
