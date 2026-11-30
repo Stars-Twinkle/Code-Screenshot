@@ -2,7 +2,7 @@
   "name": "st-code-screenshot",
   "displayName": "VsCode Code Screenshot",
   "description": "把选中的代码一键生成漂亮的图片：中文界面，可复制到剪贴板或保存为 PNG / SVG。重点修复了同类插件复制、保存时偶发卡死以及「复制出来是源代码文本而不是图片」的问题。",
-  "version": "1.1.13",
+  "version": "1.1.14",
   "publisher": "starstwinkle",
   "icon": "media/icon.png",
   "license": "MIT",
