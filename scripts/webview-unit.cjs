@@ -298,6 +298,21 @@ async function main() {
     assert.equal(plan.segments[plan.segments.length - 1].endLine, 705);
   });
 
+  await check("applyDragHighlight：从未高亮行拖动会添加范围", () => {
+    const result = layout.applyDragHighlight(new Set([9]), 2, 4, false);
+    assert.deepEqual([...result].sort((a, b) => a - b), [2, 3, 4, 9]);
+  });
+
+  await check("applyDragHighlight：从已高亮行拖动会擦除范围", () => {
+    const result = layout.applyDragHighlight(new Set([1, 2, 3, 4, 5]), 2, 4, true);
+    assert.deepEqual([...result].sort((a, b) => a - b), [1, 5]);
+  });
+
+  await check("applyDragHighlight：反向拖动同样生效", () => {
+    const result = layout.applyDragHighlight(new Set([3, 4, 5]), 5, 2, true);
+    assert.deepEqual([...result], []);
+  });
+
   await check("computeScalePlan 正常尺寸按设备像素比输出", () => {
     const plan = layout.computeScalePlan({
       cssWidth: 1200,

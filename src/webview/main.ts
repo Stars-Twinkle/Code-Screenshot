@@ -21,6 +21,7 @@ import {
 import { friendlyError, nextTick, withTimeout } from "./async";
 import { copyImageToClipboard, type ClipboardEnv } from "./clipboard";
 import { renderComposite } from "./composite";
+import { applyDragHighlight } from "./layout";
 import {
   buildSvg,
   bytesToBase64,
@@ -707,7 +708,7 @@ function syncControls(): void {
 }
 
 /** 按住行号拖动时记录起点，松开时一次性应用，避免拖动过程反复重绘。 */
-let lineDrag: { startLine: number; moved: boolean } | null = null;
+let lineDrag: { startLine: number; moved: boolean; wasHighlighted: boolean } | null = null;
 
 /** 把预览上的指针位置换算成「第几行」；不在行号列或行范围外返回 null。 */
 function lineNumberAt(event: PointerEvent): number | null {
@@ -733,7 +734,7 @@ function onPreviewPointerDown(event: PointerEvent): void {
   event.preventDefault();
   const lineNumber = lineNumberAt(event);
   if (lineNumber === null) return;
-  lineDrag = { startLine: lineNumber, moved: false };
+  lineDrag = { startLine: lineNumber, moved: false, wasHighlighted: highlights.has(lineNumber) };
   try {
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
   } catch {
@@ -751,7 +752,7 @@ function onPreviewPointerMove(event: PointerEvent): void {
 
 function onPreviewPointerUp(event: PointerEvent): void {
   if (!lineDrag) return;
-  const { startLine, moved } = lineDrag;
+  const { startLine, moved, wasHighlighted } = lineDrag;
   lineDrag = null;
   const endLine = lineNumberAt(event) ?? startLine;
   if (!moved) {
@@ -759,11 +760,8 @@ function onPreviewPointerUp(event: PointerEvent): void {
     if (highlights.has(startLine)) highlights.delete(startLine);
     else highlights.add(startLine);
   } else {
-    // 按住拖动：把这一段行设为高亮。
-    highlights = new Set();
-    for (let line = Math.min(startLine, endLine); line <= Math.max(startLine, endLine); line += 1) {
-      highlights.add(line);
-    }
+    // 按住拖动：起点已高亮则这一范围为「取消高亮」，否则为「添加高亮」。
+    highlights = applyDragHighlight(highlights, startLine, endLine, wasHighlighted);
   }
   void scheduleRender(false);
 }

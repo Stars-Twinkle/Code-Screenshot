@@ -237,6 +237,26 @@ export function estimateMegapixels(pixelWidth: number, pixelHeight: number): num
   return Math.round((pixelWidth * pixelHeight) / 1_000_000 * 10) / 10;
 }
 
+/**
+ * 拖动行号后的高亮结果：从已高亮的行开始拖 = 擦除经过的行；
+ * 从未高亮的行开始拖 = 添加经过的行。返回新集合，不修改入参。
+ */
+export function applyDragHighlight(
+  current: ReadonlySet<number>,
+  startLine: number,
+  endLine: number,
+  erase: boolean
+): Set<number> {
+  const next = new Set(current);
+  const from = Math.min(startLine, endLine);
+  const to = Math.max(startLine, endLine);
+  for (let line = from; line <= to; line += 1) {
+    if (erase) next.delete(line);
+    else next.add(line);
+  }
+  return next;
+}
+
 /* -------------------------------------------------------------------------- */
 /* 自适应分段                                                                  */
 /* -------------------------------------------------------------------------- */
