@@ -44,6 +44,10 @@ export const HIGHLIGHT_STYLES: readonly HighlightStyle[] = ["focus", "git-add", 
 
 export interface ScreenshotConfig {
   fontFamily: string;
+  /** 截图深浅外观（只能从 VS Code 设置改）。 */
+  appearance: "auto" | "dark" | "light";
+  /** 高亮功能总开关（关闭后不渲染高亮，预览里也隐藏高亮相关控件）。 */
+  enableHighlight: boolean;
   fontSize: number;
   lineHeight: number;
   padding: number;

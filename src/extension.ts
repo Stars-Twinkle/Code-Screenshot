@@ -29,6 +29,8 @@ export const MAX_PNG_HEIGHT = 100_000;
 /** 拼接长图允许的最大像素数（约 1.5 亿，约 600MB RGBA），防止异常数据。 */
 export const MAX_PNG_PIXELS = 150_000_000;
 
+const APPEARANCES = ["auto", "dark", "light"] as const;
+
 const BACKGROUNDS: readonly BackgroundPreset[] = [
   "auto",
   "dark-gradient",
@@ -76,8 +78,13 @@ function readString(value: unknown, fallback: string): string {
 export function normalizeConfig(raw: Record<string, unknown>): ScreenshotConfig {
   const background = readString(raw.background, "auto") as BackgroundPreset;
   const highlightStyle = readString(raw.highlightStyle, "focus") as HighlightStyle;
+  const appearance = readString(raw.appearance, "auto");
   return {
     fontFamily: readString(raw.fontFamily, "").trim(),
+    appearance: (APPEARANCES as readonly string[]).includes(appearance)
+      ? (appearance as ScreenshotConfig["appearance"])
+      : "auto",
+    enableHighlight: readBoolean(raw.enableHighlight, true),
     fontSize: clampNumber(raw.fontSize, 14, 8, 40),
     lineHeight: clampNumber(raw.lineHeight, 1.6, 1, 3),
     padding: clampNumber(raw.padding, 32, 0, 200),
@@ -100,6 +107,8 @@ function readConfig(): ScreenshotConfig {
   const cfg = vscode.workspace.getConfiguration(SECTION);
   return normalizeConfig({
     fontFamily: cfg.get("fontFamily"),
+    appearance: cfg.get("appearance"),
+    enableHighlight: cfg.get("enableHighlight"),
     fontSize: cfg.get("fontSize"),
     lineHeight: cfg.get("lineHeight"),
     padding: cfg.get("padding"),

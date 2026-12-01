@@ -234,6 +234,8 @@ const DEFAULT_CONFIG = {
   highlightLines: true,
   highlightStyle: "focus",
   realLineNumbers: false,
+  enableHighlight: true,
+  appearance: "auto",
   showWindowTitle: true,
   watermark: "",
   background: "auto",
@@ -425,6 +427,42 @@ async function main() {
     assert.ok(done.payload.message.length > 0, "失败消息应回传给宿主弹原生警告");
     await waitFor(() => harness.statusText().includes("复制失败"), "状态栏显示复制失败");
     assert.equal(harness.window.document.getElementById("busy").hidden, true, "失败后必须解除忙碌状态");
+  });
+
+  await check("关闭高亮功能后隐藏高亮控件，且不绘制任何高亮", async () => {
+    const harness = createHarness();
+    harness.sendHostMessage({
+      type: "init",
+      payload: { ...INIT_PAYLOAD, config: { ...INIT_PAYLOAD.config, enableHighlight: false } },
+    });
+    await waitFor(() => harness.statusText().includes("就绪"), "就绪");
+    const controls = harness.window.document.getElementById("highlight-controls");
+    assert.equal(controls.style.display, "none", "高亮功能关闭时应隐藏高亮控件");
+    const highlightRects = harness.drawCalls.fillRect.filter((entry) => entry.height === 22);
+    assert.equal(highlightRects.length, 0, "关闭高亮后不应绘制高亮背景");
+  });
+
+  await check("真实行号可在预览里实时切换", async () => {
+    const harness = createHarness();
+    harness.sendHostMessage({
+      type: "init",
+      payload: {
+        ...INIT_PAYLOAD,
+        startLineNumber: 50,
+        config: { ...INIT_PAYLOAD.config, realLineNumbers: false },
+      },
+    });
+    await waitFor(() => harness.statusText().includes("就绪"), "就绪");
+    const before = harness.drawCalls.fillText.map((entry) => entry.text);
+    assert.ok(before.includes("1"), "默认应从第 1 行开始");
+    assert.ok(!before.includes("50"));
+    const checkbox = harness.window.document.getElementById("chk-real-line");
+    checkbox.checked = true;
+    checkbox.dispatchEvent(new harness.window.Event("change"));
+    await waitFor(() => {
+      const texts = harness.drawCalls.fillText.map((entry) => entry.text);
+      return texts.includes("50") ? true : null;
+    }, "真实行号生效");
   });
 
   await check("开启真实行号后，预览行号从原文件行号开始", async () => {

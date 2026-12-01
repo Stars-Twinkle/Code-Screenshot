@@ -115,11 +115,9 @@ const CONTROLS = [
   "#btn-save",
   "#btn-save-svg",
   "#sel-background",
-  "#sel-theme",
-  "#chk-lines",
   "#chk-highlight",
   "#sel-highlight-style",
-  "#sel-font-size",
+  "#chk-real-line",
   "#rng-zoom",
   "#btn-settings",
 ];

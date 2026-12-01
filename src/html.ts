@@ -54,33 +54,17 @@ export function getWebviewHtml(webview: vscode.Webview, extensionUri: vscode.Uri
           <option value="transparent">透明</option>
         </select>
       </label>
-      <label class="field" for="sel-theme"><span>外观</span>
-        <select id="sel-theme">
-          <option value="auto">跟随编辑器</option>
-          <option value="dark">深色</option>
-          <option value="light">浅色</option>
-        </select>
-      </label>
-      <label class="field checkbox" for="chk-lines"><input type="checkbox" id="chk-lines" checked /><span>行号</span></label>
-      <label class="field checkbox" for="chk-highlight"><input type="checkbox" id="chk-highlight" checked /><span>高亮行</span></label>
-      <label class="field" for="sel-highlight-style"><span>高亮样式</span>
-        <select id="sel-highlight-style">
-          <option value="focus">聚焦</option>
-          <option value="git-add">Git 新增</option>
-          <option value="git-remove">Git 删除</option>
-        </select>
-      </label>
-      <label class="field" for="sel-font-size"><span>字号</span>
-        <select id="sel-font-size">
-          <option value="0">跟随设置</option>
-          <option value="12">12</option>
-          <option value="14">14</option>
-          <option value="16">16</option>
-          <option value="18">18</option>
-          <option value="20">20</option>
-          <option value="24">24</option>
-        </select>
-      </label>
+      <div class="group" id="highlight-controls">
+        <label class="field checkbox" for="chk-highlight"><input type="checkbox" id="chk-highlight" checked /><span>高亮行</span></label>
+        <label class="field" for="sel-highlight-style"><span>高亮样式</span>
+          <select id="sel-highlight-style">
+            <option value="focus">聚焦</option>
+            <option value="git-add">Git 新增</option>
+            <option value="git-remove">Git 删除</option>
+          </select>
+        </label>
+      </div>
+      <label class="field checkbox" for="chk-real-line"><input type="checkbox" id="chk-real-line" /><span>真实行号</span></label>
       <label class="field" for="rng-zoom"><span>缩放</span><input type="range" id="rng-zoom" min="10" max="200" step="10" value="100" /><span id="lbl-zoom" class="zoom-label">100%</span></label>
     <div class="group status-group">
       <span id="status" class="status" role="status">准备中…</span>

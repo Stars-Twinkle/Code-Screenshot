@@ -2,7 +2,7 @@
   "name": "st-code-screenshot",
   "displayName": "VsCode Code Screenshot",
   "description": "把选中的代码一键生成漂亮的图片：中文界面，可复制到剪贴板或保存为 PNG / SVG。重点修复了同类插件复制、保存时偶发卡死以及「复制出来是源代码文本而不是图片」的问题。",
-  "version": "1.1.18",
+  "version": "1.1.19",
   "publisher": "starstwinkle",
   "icon": "media/icon.png",
   "license": "MIT",
@@ -76,6 +76,26 @@
           "minimum": 8,
           "maximum": 40,
           "description": "字号（像素）。"
+        },
+        "codeScreenshot.appearance": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "dark",
+            "light"
+          ],
+          "enumDescriptions": [
+            "跟随 VS Code 主题",
+            "深色外观",
+            "浅色外观"
+          ],
+          "default": "auto",
+          "description": "截图的深浅外观。此设置只在 VS Code 设置中修改，预览面板不提供实时开关。"
+        },
+        "codeScreenshot.enableHighlight": {
+          "type": "boolean",
+          "default": true,
+          "description": "高亮功能总开关。关闭后截图不渲染行高亮，预览面板里也会隐藏「高亮行」「高亮样式」等实时设置。"
         },
         "codeScreenshot.lineHeight": {
           "type": "number",

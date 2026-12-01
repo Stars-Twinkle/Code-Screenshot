@@ -31,7 +31,6 @@ import {
   renderScreenshot,
   resolveFontFamily,
   RenderError,
-  type AppearancePreference,
   type Scene,
 } from "./renderer";
 
@@ -87,13 +86,13 @@ interface RenderView {
 
 let payload: InitPayload | null = null;
 let config: ScreenshotConfig | null = null;
-let appearance: AppearancePreference = "auto";
 let background: BackgroundPreset = "auto";
-let showLineNumbers = true;
 let highlightLines = true;
 let highlightStyle: HighlightStyle = "focus";
-/** 预览里的字号临时覆盖：0 表示跟随设置。 */
-let fontSizeOverride = 0;
+/** 高亮功能总开关（只能在 VS Code 设置里改）。 */
+let enableHighlight = true;
+/** 真实行号：设置里是默认值，预览里可临时切换。 */
+let realLineNumbers = false;
 let zoom = 1;
 let highlights = new Set<number>();
 let cachedLines: import("./layout").HighlightedLine[] | null = null;
@@ -310,22 +309,20 @@ async function scheduleRender(rehighlight: boolean): Promise<void> {
       cachedLines = highlightCode(payload.code, payload.languageId);
     }
     if (token !== renderToken) return;
-    // 预览里的「字号 / 缩进」可以临时覆盖设置，导出图同样生效。
-    const effectiveConfig: ScreenshotConfig =
-      fontSizeOverride > 0 ? { ...config, fontSize: fontSizeOverride } : config;
     const renderOptions = {
       lines: cachedLines,
       relativePath: payload.relativePath,
       truncatedLines: payload.truncatedLines,
-      config: effectiveConfig,
-      appearance,
+      config,
+      // 外观、行号、字号、背景默认值等只能从 VS Code 设置改。
+      appearance: config.appearance,
       background,
-      showLineNumbers,
-      highlightLines,
+      showLineNumbers: config.showLineNumbers,
+      highlightLines: enableHighlight && highlightLines,
       highlightStyle,
       highlightSet: highlights,
       tabSize: payload.tabSize,
-      startLineNumber: config.realLineNumbers ? payload.startLineNumber ?? 1 : 1,
+      startLineNumber: realLineNumbers ? payload.startLineNumber ?? 1 : 1,
     };
 
     // 先按单张图估算：如果单张需要降清晰度，就自动改走「分段绘制 + 拼接成一张」，保持 2 倍清晰。
@@ -634,8 +631,12 @@ async function handleSave(kind: "png" | "svg"): Promise<void> {
 function applyConfig(next: ScreenshotConfig): void {
   config = next;
   if (payload) payload.config = next;
-  // 只更新配置本身，保留用户在工具栏上手动选择的背景/外观/行号/高亮，
-  // 否则改任意一个 VS Code 设置都会把用户的临时选择重置掉。
+  // 设置里是默认值：配置变化时按新配置重置预览里的实时选择。
+  background = next.background;
+  enableHighlight = next.enableHighlight ?? true;
+  highlightLines = next.highlightLines && enableHighlight;
+  highlightStyle = next.highlightStyle ?? "focus";
+  realLineNumbers = next.realLineNumbers ?? false;
   syncControls();
   void scheduleRender(false);
 }
@@ -651,12 +652,11 @@ async function applyInit(next: InitPayload): Promise<void> {
   setBusy(false);
   payload = next;
   config = next.config;
-  appearance = "auto";
   background = next.config.background;
-  showLineNumbers = next.config.showLineNumbers;
-  highlightLines = next.config.highlightLines;
+  enableHighlight = next.config.enableHighlight ?? true;
+  highlightLines = next.config.highlightLines && enableHighlight;
   highlightStyle = next.config.highlightStyle ?? "focus";
-  fontSizeOverride = 0;
+  realLineNumbers = next.config.realLineNumbers ?? false;
   highlights = new Set(next.highlightLineNumbers);
   cachedLines = null;
   renderResult = null;
@@ -698,10 +698,9 @@ async function onHostMessage(raw: unknown): Promise<void> {
 function syncControls(): void {
   if (!config) return;
   byId<HTMLSelectElement>("sel-background").value = background;
-  byId<HTMLSelectElement>("sel-theme").value = appearance;
   byId<HTMLSelectElement>("sel-highlight-style").value = highlightStyle;
-  byId<HTMLSelectElement>("sel-font-size").value = String(fontSizeOverride);
-  byId<HTMLInputElement>("chk-lines").checked = showLineNumbers;
+  byId("highlight-controls").style.display = enableHighlight ? "" : "none";
+  byId<HTMLInputElement>("chk-real-line").checked = realLineNumbers;
   byId<HTMLInputElement>("chk-highlight").checked = highlightLines;
   byId<HTMLInputElement>("rng-zoom").value = String(Math.round(zoom * 100));
   byId("lbl-zoom").textContent = `${Math.round(zoom * 100)}%`;
@@ -729,7 +728,7 @@ function lineNumberAt(event: PointerEvent): number | null {
 }
 
 function onPreviewPointerDown(event: PointerEvent): void {
-  if (!renderResult || busy || event.button !== 0) return;
+  if (!renderResult || busy || !enableHighlight || event.button !== 0) return;
   // 阻止图片原生拖拽 / 文本选择，否则拖动会被浏览器接管，pointermove 收不到。
   event.preventDefault();
   const lineNumber = lineNumberAt(event);
@@ -778,17 +777,6 @@ function bindUi(): void {
     void scheduleRender(false);
   });
 
-  const themeSelect = byId<HTMLSelectElement>("sel-theme");
-  themeSelect.addEventListener("change", () => {
-    appearance = themeSelect.value as AppearancePreference;
-    void scheduleRender(false);
-  });
-
-  byId<HTMLInputElement>("chk-lines").addEventListener("change", (event) => {
-    showLineNumbers = (event.target as HTMLInputElement).checked;
-    void scheduleRender(false);
-  });
-
   byId<HTMLInputElement>("chk-highlight").addEventListener("change", (event) => {
     highlightLines = (event.target as HTMLInputElement).checked;
     void scheduleRender(false);
@@ -801,9 +789,9 @@ function bindUi(): void {
   });
 
   // 预览内临时调整字号 / 缩进：立即重绘，导出图同样生效。
-  const fontSizeSelect = byId<HTMLSelectElement>("sel-font-size");
-  fontSizeSelect.addEventListener("change", () => {
-    fontSizeOverride = Math.max(0, Math.min(40, Number(fontSizeSelect.value) || 0));
+  // 真实行号：设置里是默认值，预览里可临时切换。
+  byId<HTMLInputElement>("chk-real-line").addEventListener("change", (event) => {
+    realLineNumbers = (event.target as HTMLInputElement).checked;
     void scheduleRender(false);
   });
 
