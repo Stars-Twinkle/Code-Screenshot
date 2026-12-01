@@ -84,6 +84,7 @@ export function normalizeConfig(raw: Record<string, unknown>): ScreenshotConfig 
     showLineNumbers: readBoolean(raw.showLineNumbers, true),
     highlightLines: readBoolean(raw.highlightLines, true),
     highlightStyle: HIGHLIGHT_STYLES.includes(highlightStyle) ? highlightStyle : "focus",
+    realLineNumbers: readBoolean(raw.realLineNumbers, false),
     showWindowTitle: readBoolean(raw.showWindowTitle, true),
     watermark: readString(raw.watermark, "").slice(0, 120),
     background: BACKGROUNDS.includes(background) ? background : "auto",
@@ -105,6 +106,7 @@ function readConfig(): ScreenshotConfig {
     showLineNumbers: cfg.get("showLineNumbers"),
     highlightLines: cfg.get("highlightLines"),
     highlightStyle: cfg.get("highlightStyle"),
+    realLineNumbers: cfg.get("realLineNumbers"),
     showWindowTitle: cfg.get("showWindowTitle"),
     watermark: cfg.get("watermark"),
     background: cfg.get("background"),
@@ -295,6 +297,7 @@ export class ScreenshotController implements vscode.Disposable {
       fileName,
       relativePath: this.relativePathOf(doc),
       tabSize: Math.max(1, Math.min(16, Number(editor.options.tabSize) || 4)),
+      startLineNumber: range.start.line + 1,
       // 编辑器选区只用来决定「截取哪段代码」，不自动高亮任何行；
       // 高亮由用户在预览里点击 / 拖动行号自己选。
       highlightLineNumbers: [],

@@ -569,6 +569,8 @@ export interface RenderOptions {
   highlightStyle: HighlightStyle;
   highlightSet: ReadonlySet<number>;
   tabSize: number;
+  /** 第一行的真实行号（默认 1）。 */
+  startLineNumber?: number;
 }
 
 export interface Scene {
@@ -587,6 +589,7 @@ export interface Scene {
   highlightStyle: HighlightStyle;
   highlightSet: ReadonlySet<number>;
   scale: number;
+  startLineNumber: number;
 }
 
 export interface RenderResult {
@@ -670,6 +673,7 @@ export function createScene(options: RenderOptions): SceneBundle {
     cornerRadius: options.config.cornerRadius,
     truncatedLines: options.truncatedLines,
     watermark: options.config.watermark,
+    startLineNumber: options.startLineNumber ?? 1,
   });
 
   const plan = computeScalePlan({
@@ -697,6 +701,7 @@ export function createScene(options: RenderOptions): SceneBundle {
     highlightStyle: options.highlightStyle,
     highlightSet: options.highlightSet,
     scale: plan.scale,
+    startLineNumber: options.startLineNumber ?? 1,
   };
   return { scene, metrics, plan };
 }
@@ -800,8 +805,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene): void {
   for (let index = 0; index < lines.length; index += 1) {
     const lineTop = codeTop + index * m.lineHeight;
     const middleY = lineTop + m.lineHeight / 2;
-    const lineNumber = index + 1;
-    const highlighted = scene.highlightLines && scene.highlightSet.has(lineNumber);
+    // 显示行号可用真实行号；高亮集合仍以内容内的相对行号（1 起始）为准。
+    const lineNumber = scene.startLineNumber + index;
+    const highlighted = scene.highlightLines && scene.highlightSet.has(index + 1);
     if (highlighted) {
       ctx.fillStyle = highlightColors.background;
       ctx.fillRect(gutterLeft, lineTop, rowWidth, m.lineHeight);
@@ -952,8 +958,8 @@ export function buildSvg(scene: Scene): string {
   for (let index = 0; index < scene.lines.length; index += 1) {
     const lineTop = codeTop + index * m.lineHeight;
     const middleY = lineTop + m.lineHeight / 2;
-    const lineNumber = index + 1;
-    const highlighted = scene.highlightLines && scene.highlightSet.has(lineNumber);
+    const lineNumber = scene.startLineNumber + index;
+    const highlighted = scene.highlightLines && scene.highlightSet.has(index + 1);
     if (highlighted) {
       parts.push(
         `<rect x="${gutterLeft}" y="${lineTop}" width="${rowWidth}" height="${m.lineHeight}" fill="${highlightColors.background}"/>`

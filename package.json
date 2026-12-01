@@ -2,7 +2,7 @@
   "name": "st-code-screenshot",
   "displayName": "VsCode Code Screenshot",
   "description": "把选中的代码一键生成漂亮的图片：中文界面，可复制到剪贴板或保存为 PNG / SVG。重点修复了同类插件复制、保存时偶发卡死以及「复制出来是源代码文本而不是图片」的问题。",
-  "version": "1.1.16",
+  "version": "1.1.17",
   "publisher": "starstwinkle",
   "icon": "media/icon.png",
   "license": "MIT",
@@ -115,6 +115,11 @@
           ],
           "default": "focus",
           "description": "高亮行的配色样式（对应 CodeSnap-plus 的 focus / git-add / git-remove 三种）。"
+        },
+        "codeScreenshot.realLineNumbers": {
+          "type": "boolean",
+          "default": false,
+          "description": "选中部分代码生成截图时，行号显示它在原文件中的真实行号；关闭则始终从 1 开始。"
         },
         "codeScreenshot.showWindowTitle": {
           "type": "boolean",

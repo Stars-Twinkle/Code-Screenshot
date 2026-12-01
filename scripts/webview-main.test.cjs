@@ -233,6 +233,7 @@ const DEFAULT_CONFIG = {
   showLineNumbers: true,
   highlightLines: true,
   highlightStyle: "focus",
+  realLineNumbers: false,
   showWindowTitle: true,
   watermark: "",
   background: "auto",
@@ -248,6 +249,7 @@ const INIT_PAYLOAD = {
   fileName: "demo.ts",
   relativePath: "src/demo.ts",
   tabSize: 2,
+  startLineNumber: 1,
   highlightLineNumbers: [1],
   truncatedLines: 0,
   config: DEFAULT_CONFIG,
@@ -423,6 +425,22 @@ async function main() {
     assert.ok(done.payload.message.length > 0, "失败消息应回传给宿主弹原生警告");
     await waitFor(() => harness.statusText().includes("复制失败"), "状态栏显示复制失败");
     assert.equal(harness.window.document.getElementById("busy").hidden, true, "失败后必须解除忙碌状态");
+  });
+
+  await check("开启真实行号后，预览行号从原文件行号开始", async () => {
+    const harness = createHarness();
+    harness.sendHostMessage({
+      type: "init",
+      payload: {
+        ...INIT_PAYLOAD,
+        startLineNumber: 50,
+        config: { ...INIT_PAYLOAD.config, realLineNumbers: true },
+      },
+    });
+    await waitFor(() => harness.statusText().includes("就绪"), "就绪");
+    const texts = harness.drawCalls.fillText.map((entry) => entry.text);
+    assert.ok(texts.includes("50"), `应显示真实行号 50，实际 ${texts.slice(0, 10).join(",")}`);
+    assert.ok(!texts.includes("1"), "不应从 1 开始编号");
   });
 
   section("三、保存");

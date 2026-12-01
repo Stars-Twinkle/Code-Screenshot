@@ -444,6 +444,7 @@ async function main() {
     assert.equal(config.maxDimension, 12000);
     assert.equal(config.showLineNumbers, true);
     assert.equal(config.highlightStyle, "focus");
+    assert.equal(config.realLineNumbers, false);
   });
 
   await check("normalizeConfig 钳制越界与非法值", () => {
@@ -583,10 +584,12 @@ async function main() {
       assert.ok(init.payload.code.includes("function demo"));
       assert.equal(init.payload.languageId, "typescript");
       assert.equal(init.payload.fileName, "demo.ts");
+      assert.equal(init.payload.startLineNumber, 1, "全文截图从第 1 行开始");
       assert.equal(init.payload.tabSize, 2);
       assert.equal(init.payload.truncatedLines, 0);
       assert.equal(init.payload.config.fontSize, 14);
       assert.deepEqual(init.payload.highlightLineNumbers, [], "选区不应自动高亮任何行");
+      assert.equal(init.payload.config.realLineNumbers, false, "真实行号默认关闭");
     });
   });
 
@@ -600,6 +603,7 @@ async function main() {
       const { init } = await openPreview(m);
       assert.equal(init.payload.code, "  const value = 42;\n  return value;");
       assert.deepEqual(init.payload.highlightLineNumbers, []);
+      assert.equal(init.payload.startLineNumber, 2, "选中部分应记录其在原文件中的起始行号");
     });
   });
 

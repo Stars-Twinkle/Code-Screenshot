@@ -296,6 +296,32 @@ async function main() {
     assert.notEqual(results[0].fill, results[2].fill);
   });
 
+  await check("真实行号：从指定起始行开始编号，行号列按最大行号变宽", () => {
+    fakeBrowser.canvases.length = 0;
+    const lines = renderer.highlightCode("a\nb\nc\nd", "typescript");
+    const result = renderer.renderScreenshot({
+      lines,
+      relativePath: "demo.ts",
+      truncatedLines: 0,
+      config: defaultConfig(),
+      appearance: "dark",
+      background: "auto",
+      showLineNumbers: true,
+      highlightLines: true,
+      highlightStyle: "focus",
+      highlightSet: new Set([1]),
+      tabSize: 2,
+      startLineNumber: 120,
+    });
+    assert.equal(result.metrics.maxDigits, 3, "行号 120–123 需要 3 位宽度");
+    const drawCanvas = fakeBrowser.canvases[fakeBrowser.canvases.length - 1];
+    const texts = drawCanvas.calls.fillText.map((entry) => entry.text);
+    for (const expected of ["120", "121", "122", "123"]) {
+      assert.ok(texts.includes(expected), `应显示真实行号 ${expected}，实际 ${texts.slice(0, 8).join(",")}`);
+    }
+    assert.ok(!texts.includes("1"), "不应再从 1 开始编号");
+  });
+
   await check("透明背景不绘制背景矩形", () => {
     fakeBrowser.canvases.length = 0;
     const lines = renderer.highlightCode("const a = 1;", "typescript");

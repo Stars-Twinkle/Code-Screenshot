@@ -324,6 +324,7 @@ async function scheduleRender(rehighlight: boolean): Promise<void> {
       highlightStyle,
       highlightSet: highlights,
       tabSize: payload.tabSize,
+      startLineNumber: config.realLineNumbers ? payload.startLineNumber ?? 1 : 1,
     };
 
     // 先按单张图估算：如果单张需要降清晰度，就自动改走「分段绘制 + 拼接成一张」，保持 2 倍清晰。

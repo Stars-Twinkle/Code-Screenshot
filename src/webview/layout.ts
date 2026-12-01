@@ -64,6 +64,8 @@ export interface MetricsInput {
   cornerRadius: number;
   truncatedLines: number;
   watermark: string;
+  /** 第一行的真实行号（默认 1），用于计算行号列宽。 */
+  startLineNumber?: number;
 }
 
 export interface Metrics {
@@ -91,7 +93,7 @@ export function computeMetrics(input: MetricsInput): Metrics {
   const fontSize = Math.max(8, Math.round(input.fontSize));
   const lineHeight = Math.max(1, Math.round(fontSize * input.lineHeightRatio));
   const lineCount = Math.max(1, input.lines.length);
-  const maxDigits = String(lineCount).length;
+  const maxDigits = String((input.startLineNumber ?? 1) + lineCount - 1).length;
   const padding = Math.max(0, Math.round(input.padding));
   const gutterPadding = Math.round(fontSize * 0.9);
   const gutterWidth = input.showLineNumbers

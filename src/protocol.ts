@@ -50,6 +50,8 @@ export interface ScreenshotConfig {
   showLineNumbers: boolean;
   highlightLines: boolean;
   highlightStyle: HighlightStyle;
+  /** 选中部分代码时，行号显示它在原文件中的真实行号（关闭则从 1 开始）。 */
+  realLineNumbers: boolean;
   showWindowTitle: boolean;
   watermark: string;
   background: BackgroundPreset;
@@ -66,7 +68,9 @@ export interface InitPayload {
   /** 去掉工作区前缀的相对路径，用于标题栏。 */
   relativePath: string;
   tabSize: number;
-  /** 需要高亮的行号（1 起始）。 */
+  /** 截取代码第一行在原文件中的行号（1 起始）。 */
+  startLineNumber: number;
+  /** 需要高亮的行号（1 起始，相对于截取内容）。 */
   highlightLineNumbers: number[];
   /** 因为行数/长度上限被截断的行数，>0 时在图片底部提示。 */
   truncatedLines: number;
