@@ -487,15 +487,24 @@ async function main() {
     const harness = createHarness();
     harness.sendInit();
     await waitFor(() => harness.statusText().includes("就绪"), "就绪状态");
+    const delays = [];
+    const schedule = harness.window.setTimeout.bind(harness.window);
+    harness.window.setTimeout = (callback, ms, ...args) => {
+      delays.push(ms);
+      return schedule(callback, ms, ...args);
+    };
     harness.click("btn-save");
     const request = await waitFor(() => postedOf(harness, "request-save-target")[0], "保存路径请求");
     assert.equal(request.payload.kind, "png");
+    assert.ok(delays.includes(120_000));
+    assert.ok(!delays.includes(70_000), "选路径时不能消耗写盘时限");
 
     harness.sendHostMessage({
       type: "save-target",
       payload: { requestId: request.payload.requestId, filePath: "/tmp/out.png" },
     });
     const complete = await waitFor(() => postedOf(harness, "image-complete")[0], "image-complete");
+    assert.ok(delays.includes(70_000), "选好路径后启动写盘超时");
     assert.equal(complete.payload.byteLength, harness.pngBytes.length);
 
     const chunks = postedOf(harness, "image-chunk").sort((a, b) => a.payload.seq - b.payload.seq);
