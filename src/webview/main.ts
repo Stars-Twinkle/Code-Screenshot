@@ -573,15 +573,16 @@ async function handleSave(kind: "png" | "svg"): Promise<void> {
   const requestId = createRequestId();
   activeSaveRequest = requestId;
   setBusy(true, "请在系统对话框中选择保存位置…");
-  // 先登记「等结果」：即使宿主很早就回写结果、或者编码耗时异常长，也不会错过。
-  const done = waitForSaveResult(requestId);
-  done.catch(() => undefined); // 被提前取消时避免未处理的 Promise 拒绝
+
   try {
     const target = await requestSaveTarget(requestId, buildSuggestedName(kind), kind);
     if (!target) {
       setStatus("已取消保存");
       return;
     }
+    // 选择路径独立计时。编码前登记结果，避免漏掉宿主的提前失败通知。
+    const done = waitForSaveResult(requestId);
+    done.catch(() => undefined);
     setBusy(true, kind === "png" ? "正在生成 PNG…" : "正在生成 SVG…");
     const result = await ensureRendered();
     const bytes =

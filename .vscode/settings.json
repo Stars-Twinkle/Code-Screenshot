@@ -1,0 +1,10 @@
+{
+  "terminal.integrated.env.windows": {
+    "PATH": "${workspaceFolder}\\..\\.tools\\node;${env:PATH}"
+  },
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "files.exclude": {
+    "node_modules": true,
+    "dist/*.map": true
+  }
+}
